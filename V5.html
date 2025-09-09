@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Configurateur RIVAGE</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#372f2d; --premium:#a39383;
+    --accent1:#e83263; --accent2:#af191c;
+    --bg:#f7f5f3; --card:#ffffff; --text:#1b1b1b; --muted:#6b6461;
+    --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.10);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Lexend Deca",system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text)}
+  header{padding:28px 20px;background:linear-gradient(135deg,var(--primary),#201a19);color:#fff}
+  header .wrap{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px}
+  .brand{width:44px;height:44px;border-radius:12px;background:var(--premium);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);box-shadow:inset 0 0 0 3px rgba(255,255,255,.14)}
+  h1{font-size:20px;margin:0;line-height:1.2}.sub{opacity:.8;font-size:12px;margin-top:2px}
+  main{max-width:1180px;margin:24px auto;padding:0 20px;display:grid;grid-template-columns:360px 1fr;gap:24px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel{padding:18px}.panel h2{font-size:16px;margin:0 0 12px;color:var(--primary)}
+  .field{margin-bottom:12px} label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  select,.buttons button{width:100%;appearance:none;font:inherit;border:1px solid #e6e1de;background:#fff;border-radius:12px;padding:10px 12px;outline:none}
+  select:focus{border-color:var(--premium);box-shadow:0 0 0 4px rgba(163,147,131,.15)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .buttons{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .buttons button{padding:10px 12px;border-radius:12px;border:1px solid #e6e1de;background:#fff;cursor:pointer}
+  .buttons .primary{background:var(--primary);color:#fff;border-color:var(--primary)} .buttons .ghost{background:#fff;color:var(--primary)}
+  .buttons .danger{background:#fff;color:#af191c;border-color:#f1c4c4}
+  .buttons button:hover{filter:brightness(.97)}
+  .result{display:grid;grid-template-columns:1fr 380px;gap:18px;padding:18px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .kpi{padding:14px;border:1px dashed #e8e4e1;border-radius:14px;background:#fff}
+  .kpi .k{font-size:12px;color:var(--muted)} .kpi .v{font-size:18px;font-weight:600;margin-top:4px}
+  .ref{margin-top:10px;padding:12px;border-radius:12px;background:#f2ede9;border:1px solid #e6e1de;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .ref code{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+  .imgwrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid #eee;min-height:280px;background:#faf8f6;display:flex;align-items:center;justify-content:center}
+  .imgwrap img{max-width:100%;height:auto;display:block}
+  .badge{position:absolute;top:12px;left:12px;background:var(--premium);color:#fff;padding:6px 10px;border-radius:999px;font-size:12px}
+  footer{max-width:1180px;margin:8px auto 40px;padding:0 20px;color:#7a736f;font-size:12px}
+  @media (max-width:980px){main{grid-template-columns:1fr}.result{grid-template-columns:1fr}}
+  .hidden{display:none}
+
+  /* === Selects couleur custom avec vignette === */
+  .color-select{position:relative}
+  .color-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e6e1de;background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer}
+  .color-btn .left{display:flex;align-items:center;gap:10px}
+  .swatch{width:18px;height:18px;border-radius:6px;border:1px solid rgba(0,0,0,.1)}
+  .menu{position:absolute;z-index:10;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid #e6e1de;border-radius:12px;box-shadow:var(--shadow);max-height:260px;overflow:auto;padding:6px;display:none}
+  .menu.open{display:block}
+  .group-label{font-size:11px;color:#7a736f;margin:6px 8px}
+  .opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer}
+  .opt:hover{background:#f7f3ef}
+
+  /* === Modal === */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:20px}
+  .overlay.open{display:flex}
+  .modal{width:100%;max-width:560px;background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .modal header{background:var(--primary);color:#fff;padding:14px 16px}
+  .modal .content{padding:16px}
+  .modal .row{display:grid;grid-template-columns:160px 1fr;gap:10px;margin-bottom:10px;align-items:center}
+  .modal input{width:100%;border:1px solid #e6e1de;border-radius:10px;padding:10px 12px;font:inherit}
+  .admin-toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:#7a736f;margin-left:auto}
+
+  .admin-only{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">RI</div>
+    <div>
+      <h1>Configurateur — RIVAGE</h1>
+      <div class="sub">1 référence = 1 prix • Design inspiré Activ Travaux</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card panel" id="controls">
+    <h2>Options</h2>
+
+    <div class="field">
+      <label for="width">Largeur (cm)</label>
+      <select id="width">
+        <option value="60">60</option>
+        <option value="70">70</option>
+        <option value="80">80</option>
+        <option value="90">90</option>
+        <option value="120">120</option>
+      </select>
+    </div>
+
+    <div class="field">
+        <label for="drawers">Tiroirs</label>
+        <select id="drawers">
+          <option value="1T">1 tiroir</option>
+          <option value="2T">2 tiroirs</option>
+        </select>
+      </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="basin">Type de vasque</label>
+        <select id="basin">
+          <option value="SV">Plan vasque (SV)</option>
+          <option value="B">Vasque à poser (B)</option>
+        </select>
+      </div>
+    
+    <!-- Matière du plan vasque (visible uniquement quand Type de vasque = SV) -->
+    <div class="field hidden" id="planMaterialField">
+      <label for="planMaterial">Matière du plan vasque</label>
+      <select id="planMaterial">
+        <option value="ceramique">Céramique</option>
+        <option value="composite">Composite</option>
+        <option value="nubi">Céramique NUBI</option>
+        <option value="mineralsolid">Minéralsolid</option>
+      </select>
+    </div>
+
+
+    <!-- Sélecteur Couleur Caisson -->
+    <div class="field">
+      <label>Couleur caisson</label>
+      <div class="color-select" id="boxColorSelect">
+        <button type="button" class="color-btn"><span class="left"><span class="swatch"></span><span class="label">—</span></span><span>▼</span></button>
+        <div class="menu"></div>
+      <!-- Matière du plan vasque (visible uniquement quand Type de vasque = SV) -->
+      <div class="field hidden" id="planMaterialField">
+        <label for="planMaterial">Matière du plan vasque</label>
+        <select id="planMaterial">
+          <option value="ceramique">Céramique</option>
+          <option value="composite">Composite</option>
+          <option value="nubi">Céramique NUBI</option>
+          <option value="mineralsolid">Minéralsolid</option>
+        </select>
+      </div>
+    </div>
+
+
+    </div>
+    <!-- Sélecteur Couleur Façade -->
+    <div class="field">
+      <label>Couleur façade</label>
+      <div class="color-select" id="frontColorSelect">
+        <button type="button" class="color-btn"><span class="left"><span class="swatch"></span><span class="label">—</span></span><span>▼</span></button>
+        <div class="menu"></div>
+      </div>
+    </div>
+
+    <div class="field hidden" id="optionCodeField">
+      <label for="optionCode">Option (120/90)</label>
+      <select id="optionCode">
+        <option value="">— Aucune —</option>
+      </select>
+    </div>
+
+    <div class="buttons">
+      <button class="primary" id="copyRef">Copier la référence</button>
+      <button class="ghost" id="edit" class="ghost admin-only">Modifier</button>
+      <button class="danger" id="clearSku" class="danger admin-only">Effacer valeurs SKU</button>
+      <label class="admin-toggle"><input type="checkbox" id="toggleAdmin"> Afficher</label>
+      <button class="ghost" id="reset">Réinitialiser</button>
+    </div>
+  </section>
+
+  <section class="card result" id="result">
+    <div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Prix HT</div><div class="v" id="price">—</div></div>
+        <div class="kpi"><div class="k">Poids</div><div class="v" id="weight">—</div></div>
+        <div class="kpi"><div class="k">Délai (j ouvrés)</div><div class="v" id="lead">—</div></div>
+      </div>
+
+      <div class="ref">
+        <code id="sku">—</code>
+        <div id="skuVasqueRow" style="font-size:13px;color:#333">Vasque : <code id="skuVasque">—</code></div>
+        <button class="ghost" id="copyRef2">Copier</button>
+      </div>
+
+      <div style="margin-top:10px;font-size:12px;color:#7a736f">
+        Visuel : URL = <code>IMAGE_BASE_URL/SKU.jpg</code> (essaie largeur 2 ou 3 chiffres). Option (1U/2U/UG) collée après <code>PM</code>.
+      </div>
+    </div>
+
+    <div>
+      <div class="imgwrap">
+        <div class="badge">Aperçu</div>
+        <img id="photo" alt="Visuel produit" src="">
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Format SKU : <code>RI-{TypeVasque}{NbTiroirs}{Largeur}PM{Option?}-{CodeCouleurCaisson}{CodeCouleurFaçade}</code> — Largeur SANS zéro (60/70/80/90/120).
+</footer>
+
+<!-- Modal d'édition protégé par code -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <header>Modifier prix / délai / poids / image</header>
+    <div class="content">
+      <div class="row"><div>Code d’accès</div><input id="codeInput" placeholder="Entrer le code"></div>
+      <div id="editFields" class="hidden">
+        <div class="row"><div>Référence</div><input id="editSku" disabled></div>
+        <div class="row"><div>Prix HT (€)</div><input id="editPrice" type="number" min="0" step="0.01"></div>
+        <div class="row"><div>Délai</div><input id="editLead" placeholder="ex: 10 j ouvrés"></div>
+        <div class="row"><div>Poids</div><input id="editWeight" placeholder="ex: 28 kg"></div>
+        <div class="row"><div>URL image</div><input id="editImage" placeholder="https://... (facultatif)"></div>
+      </div>
+      <div class="buttons" style="padding-top:8px;">
+        <button class="ghost" id="closeModal">Fermer</button>
+        <button class="primary hidden" id="saveEdit">Enregistrer</button>
+      </div>
+      <div id="editStatus" style="font-size:12px;color:#7a736f;margin-top:6px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   CONFIG PALETTE COULEURS (avec swatches)
+   ========================= */
+const COLORS = {
+  G1: [
+    {code:"37",  name:"Cachemire",       hex:"#d9cfc4"},
+    {code:"220", name:"Abricot",         hex:"#f9a06b"},
+    {code:"221", name:"Terracotta",      hex:"#c5663d"},
+    {code:"230", name:"Sauge",           hex:"#97a391"},
+    {code:"223", name:"Olive",           hex:"#6e7b4b"},
+    {code:"224", name:"Tropical",        hex:"#2aa58b"},
+    {code:"47H", name:"Chêne clair",     hex:"#c9b28d"},
+    {code:"40",  name:"Chêne du Jura",   hex:"#b7936c"},
+  ],
+  G2: [
+    {code:"53H", name:"Chêne brut",      hex:"#a08055"},
+    {code:"57H", name:"Chêne cognac",    hex:"#7b4b2e"},
+    {code:"58H", name:"Chêne bordelais", hex:"#5e3d29"},
+    {code:"56H", name:"Ardoise mét.",    hex:"#4e4f55"},
+    {code:"175", name:"Cristal blanc",   hex:"#f2f2f2"},
+    {code:"320", name:"Blanc cotton",    hex:"#f7f7f5"},
+    {code:"385", name:"Opale marine",    hex:"#3b6a85"},
+    {code:"387", name:"Opale Amazonie",  hex:"#2e6e63"},
+    {code:"339", name:"Noir charbon",    hex:"#1e1e1f"},
+  ]
+};
+
+const IMAGE_BASE_URL = "https://cdn.ton-domaine.com/rivage";
+const PASSCODE = "eVAN"; // code d'autorisation (non affiché)
+
+// ======== COLOR SELECT (custom with swatches) ========
+function buildColorMenu(rootId, defaultCode){
+  const root = document.getElementById(rootId);
+  const btn  = root.querySelector(".color-btn");
+  const sw   = btn.querySelector(".swatch");
+  const lab  = btn.querySelector(".label");
+  const menu = root.querySelector(".menu");
+
+  function addGroup(title, arr){
+    const gl = document.createElement("div"); gl.className = "group-label"; gl.textContent = title; menu.appendChild(gl);
+    arr.forEach(c=>{
+      const opt = document.createElement("div"); opt.className = "opt";
+      const s = document.createElement("span"); s.className = "swatch"; s.style.background = c.hex;
+      const t = document.createElement("span"); t.textContent = c.code + " — " + c.name;
+      opt.appendChild(s); opt.appendChild(t);
+      opt.dataset.code = c.code; opt.dataset.hex = c.hex; opt.dataset.name = c.name;
+      opt.addEventListener("click", ()=>{ choose(c.code, c.hex, c.name); });
+      menu.appendChild(opt);
+    });
+  }
+  addGroup("G1", COLORS.G1); addGroup("G2", COLORS.G2);
+
+  function choose(code, hex, name){
+    sw.style.background = hex; lab.textContent = code + " — " + name; root.dataset.value = code;
+    menu.classList.remove("open"); updateUI();
+  document.getElementById("skuVasque").textContent=computePlanSku()||"—";
+  refreshPlanMaterialField();
+  }
+  btn.addEventListener("click", ()=> menu.classList.toggle("open"));
+  document.addEventListener("click", (e)=>{ if(!root.contains(e.target)) menu.classList.remove("open"); });
+
+  const found = [...COLORS.G1, ...COLORS.G2].find(c=>c.code===defaultCode) || COLORS.G2.find(c=>c.code==="175") || COLORS.G1[0];
+  choose(found.code, found.hex, found.name);
+  return {get value(){ return root.dataset.value; }};
+}
+
+function widthNatural(w){ const n = parseInt(w,10); return isNaN(n)?60:n; }
+function widthPadded3(n){ const s = String(n); return s.length===1?("00"+s):s.length===2?("0"+s):s; }
+
+function refreshOptionCodeField(){
+  const w = widthNatural(document.getElementById("width").value);
+  const field = document.getElementById("optionCodeField");
+  const sel = document.getElementById("optionCode");
+  sel.innerHTML = '<option value="">— Aucune —</option>';
+  if (w === 120){
+    [["1U","1 range-cosmétiques (1U)"],["2U","2 range-cosmétiques (2U)"],["UG","Vasque à gauche (UG)"]]
+      .forEach(([v,txt])=>{ const o=document.createElement("option"); o.value=v; o.textContent=txt; sel.appendChild(o); });
+    field.classList.remove("hidden");
+  } else if (w === 90){
+    const o = document.createElement("option"); o.value="UG"; o.textContent="Vasque à gauche (UG)";
+    sel.appendChild(o);
+    field.classList.remove("hidden");
+  } else {
+    field.classList.add("hidden");
+    sel.value = "";
+  }
+}
+
+
+function refreshPlanMaterialField(){
+  var basin = document.getElementById("basin");
+  var field = document.getElementById("planMaterialField");
+  if(!basin || !field) return;
+  if(basin.value === "SV"){ field.classList.remove("hidden"); }
+  else { field.classList.add("hidden"); }
+}
+
+
+// ======== STORAGE (localStorage) ========
+const LS_KEY = "rivage_sku_records_v2"; // { SKU: {price,delai,poids,image} }
+function loadStore(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); }catch(e){ return {}; }
+}
+function saveStore(obj){
+  localStorage.setItem(LS_KEY, JSON.stringify(obj));
+}
+function getRecord(sku){
+  const store = loadStore(); return store[sku] || null;
+}
+function setRecord(sku, rec){
+  const store = loadStore(); store[sku] = rec; saveStore(store);
+}
+function deleteRecord(sku){
+  const store = loadStore(); if (store.hasOwnProperty(sku)){ delete store[sku]; saveStore(store); }
+}
+
+
+function computePlanSku(){
+  const basin = document.getElementById("basin").value;
+  const mat   = document.getElementById("planMaterial").value;
+  const width = parseInt(document.getElementById("width").value,10);
+  const opt   = document.getElementById("optionCode").value;
+  const isUG  = (opt==="UG" && (width===90 || width===120));
+  if(basin!=="SV") return null;
+  switch(mat){
+    case "ceramique":
+      return "PCE"+width+(isUG?"G":"");
+    case "composite":
+      return width===120 ? "PCO120C" : null;
+    case "nubi":
+      return (width===80||width===90||width===120) ? ("PNU"+width) : null;
+    case "mineralsolid":
+      return (width===80||width===90||width===120) ? ("PMS"+width+(isUG?"G":"")) : null;
+    default:
+      return null;
+  }
+}
+
+// ======== SKU / IMAGE / UI ========
+const $ = (id)=>document.getElementById(id);
+
+function makeSKU(usePadded){
+  const wN = widthNatural($("width").value);
+  const d = $("drawers").value;
+  const b = $("basin").value;
+  const c1 = $("boxColorSelect").dataset.value;
+  const c2 = $("frontColorSelect").dataset.value;
+  const opt = $("optionCode").value || "";
+  const wStr = usePadded ? widthPadded3(wN) : String(wN);
+  const pm = "PM" + (opt ? opt : "");
+  return "RI-" + b + d + wStr + pm + "-" + c1 + c2;
+}
+function lookupRecord(){
+  const skuNat = makeSKU(false);
+  const skuPad = makeSKU(true);
+  let rec = getRecord(skuNat) || getRecord(skuPad) || null;
+  return {rec, sku:skuNat, skuPadded:skuPad};
+}
+function setImageWithFallback(skuNatural, skuPadded){
+  const img = $("photo");
+  const {rec} = lookupRecord();
+  const override = rec && rec.image ? rec.image.trim() : "";
+  const primary = override || (IMAGE_BASE_URL + "/" + skuNatural + ".jpg");
+  const alt     = IMAGE_BASE_URL + "/" + skuPadded  + ".jpg";
+  img.onerror = null; img.dataset.triedAlt="0"; img.src = primary;
+  img.onerror = function(){
+    if(override){ img.src = 'https://dummyimage.com/800x600/e7dfd8/372f2d.jpg&text=Visuel+indisponible'; return; }
+    if(img.dataset.triedAlt==="0"){ img.dataset.triedAlt="1"; img.src = alt; }
+    else { img.src = 'https://dummyimage.com/800x600/e7dfd8/372f2d.jpg&text=Visuel+indisponible'; }
+  };
+}
+function updateUI(){
+  const {rec, sku, skuPadded} = lookupRecord();
+  $("sku").textContent = sku;
+  $("price").textContent  = rec && rec.price!=null ? (Number(rec.price).toFixed(2)+" €") : "—";
+  $("weight").textContent = (rec && rec.poids) ? rec.poids : "—";
+  $("lead").textContent   = (rec && rec.delai) ? rec.delai : "—";
+  setImageWithFallback(sku, skuPadded);
+  const planSku=computePlanSku();
+  document.getElementById("skuVasque").textContent=planSku?planSku:"—";
+}
+function resetAll(){
+  $("width").value="60"; $("drawers").value="1T"; $("basin").value="SV";
+  $("optionCode").value = ""; refreshOptionCodeField();
+  const pick = (rootId, code)=>{
+    const root = $(rootId);
+    const menu = root.querySelector(".menu");
+    const opt = [...menu.querySelectorAll(".opt")].find(o=>o.dataset.code===code) || menu.querySelector(".opt");
+    opt && opt.click();
+  };
+  pick("boxColorSelect","175"); pick("frontColorSelect","175");
+  updateUI();
+  document.getElementById("skuVasque").textContent=computePlanSku()||"—";
+}
+
+// ======== Modal Edit ========
+const overlay = $("overlay");
+const codeInput = $("codeInput");
+const editFields = $("editFields");
+const editSku = $("editSku");
+const editPrice = $("editPrice");
+const editLead = $("editLead");
+const editWeight = $("editWeight");
+const editImage = $("editImage");
+const saveEdit = $("saveEdit");
+const editStatus = $("editStatus");
+
+$("edit").addEventListener("click", ()=>{
+  codeInput.value = "";
+  editFields.classList.add("hidden");
+  saveEdit.classList.add("hidden");
+  editStatus.textContent = "Saisir le code d’accès.";
+  editSku.value = $("sku").textContent.trim();
+  overlay.classList.add("open");
+  codeInput.focus();
+});
+
+codeInput.addEventListener("input", ()=>{
+  const ok = codeInput.value === PASSCODE;
+  if(ok){
+    editFields.classList.remove("hidden");
+    saveEdit.classList.remove("hidden");
+    editStatus.textContent = "Autorisé. Vous pouvez modifier.";
+    const rec = getRecord(editSku.value) || {price:"", delai:"", poids:"", image:""};
+    editPrice.value = rec.price!==undefined && rec.price!==null ? rec.price : "";
+    editLead.value  = rec.delai || "";
+    editWeight.value= rec.poids || "";
+    editImage.value = rec.image || "";
+  }else{
+    editFields.classList.add("hidden");
+    saveEdit.classList.add("hidden");
+    editStatus.textContent = "Code invalide.";
+  }
+});
+
+saveEdit.addEventListener("click", ()=>{
+  const sku = editSku.value.trim();
+  const price = parseFloat(editPrice.value);
+  const delai = editLead.value.trim();
+  const poids = editWeight.value.trim();
+  const image = editImage.value.trim();
+  if(!sku){ editStatus.textContent = "SKU invalide."; return; }
+  if(isNaN(price)){ editStatus.textContent = "Prix invalide."; return; }
+  setRecord(sku, {price: Number(price), delai: delai || null, poids: poids || null, image: image || ""});
+  editStatus.textContent = "Enregistré.";
+  updateUI();
+  document.getElementById("skuVasque").textContent=computePlanSku()||"—";
+});
+
+$("clearSku").addEventListener("click", ()=>{
+  const sku = $("sku").textContent.trim();
+  if(!sku) return;
+  deleteRecord(sku);
+  updateUI();
+  document.getElementById("skuVasque").textContent=computePlanSku()||"—";
+});
+
+$("closeModal").addEventListener("click", ()=> overlay.classList.remove("open"));
+
+// ======== Admin toggle (hide/show edit buttons) ========
+const toggleAdmin = $("toggleAdmin");
+function applyAdminToggle(){
+  var t = document.getElementById("toggleAdmin");
+  var show = !!(t && t.checked);
+  $("edit").style.display = show ? "" : "none";
+  $("clearSku").style.display = show ? "" : "none";
+}
+toggleAdmin.addEventListener("change", applyAdminToggle);
+
+// ======== Bindings ========
+document.addEventListener("DOMContentLoaded", ()=>{
+  buildColorMenu("boxColorSelect","175");
+  buildColorMenu("frontColorSelect","175");
+  ["width","drawers","basin","optionCode"].forEach(id=>{
+    document.getElementById(id).addEventListener("change", ()=>{ updateUI();
+  document.getElementById("skuVasque").textContent=computePlanSku()||"—"; }, {passive:true});
+  });
+  document.getElementById("width").addEventListener("change", ()=>{ refreshOptionCodeField(); updateUI();
+  document.getElementById("skuVasque").textContent=computePlanSku()||"—"; }, {passive:true});
+  document.getElementById("basin").addEventListener("change", ()=>{ refreshPlanMaterialField(); }, {passive:true});
+  document.getElementById("reset").addEventListener("click", resetAll);
+  document.getElementById("copyRef").addEventListener("click", ()=>{
+    const sku = $("sku").textContent.trim();
+    navigator.clipboard.writeText(sku);
+  });
+  document.getElementById("copyRef2").addEventListener("click", ()=>{
+    const sku = $("sku").textContent.trim();
+    navigator.clipboard.writeText(sku);
+  });
+
+  refreshOptionCodeField();
+  resetAll();
+  refreshPlanMaterialField();
+  applyAdminToggle();
+});
+</script>
+</body>
+</html>
